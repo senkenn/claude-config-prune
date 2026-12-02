@@ -87,7 +87,9 @@ def run_once(job):
                             'Output one JSON line only: {"pass": true|false, "why": "<one short phrase>"}'],
                            cwd=cwd, capture_output=True, text=True, timeout=300).stdout
     m = re.search(r"\{[^{}]*\}", judge)
-    verdict = json.loads(m.group(0)) if m else {"pass": None, "why": "judge parse error"}
+    if not m:
+        raise ValueError(f"{key}: judge gave no verdict: {judge[-300:]}")
+    verdict = json.loads(m.group(0))
     res = {"item": s["item"], "scenario": s["scenario"], "arm": arm, "run": i,
            "pass": verdict.get("pass"), "why": verdict.get("why"), "reply": reply, "rc": r.returncode}
     json.dump(res, open(out_path, "w"), ensure_ascii=False, indent=1)
@@ -141,7 +143,12 @@ if len(no_effect) > 1:
 
 summary = []
 for item, v in sorted(agg.items()):
-    effect = "none" if item in no_effect and ("together" not in v or not_lower(v, "together")) else "yes"
+    if not (v["full"][1] and v["minus"][1]):
+        effect = "unknown"
+    elif item in no_effect and ("together" not in v or not_lower(v, "together")):
+        effect = "none"
+    else:
+        effect = "yes"
     summary.append({"item": item, **{arm: f"{p}/{n}" for arm, (p, n) in v.items()}, "effect": effect})
 json.dump(summary, open(f"{a.out}/summary.json", "w"), ensure_ascii=False, indent=1)
 for s in summary:

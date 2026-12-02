@@ -30,13 +30,14 @@ Data lives in `$CONFIG_PRUNE_DIR`, default `~/.local/share/config-prune/` (`$D`)
 
 ### part B
 
-`python3 -I scripts/ablate.py work/scenarios.jsonl --out work/ablation` answers each scenario twice with full instructions and twice with the rule removed. Rules whose pass rate does not drop are then removed all together and re-run, because overlapping rules each look unnecessary while the others remain. `work/ablation/summary.json` gives each item `effect: none|yes`.
+`python3 -I scripts/ablate.py work/scenarios.jsonl --out work/ablation` answers each scenario twice with full instructions and twice with the rule removed. Rules whose pass rate does not drop are then removed all together and re-run, because overlapping rules each look unnecessary while the others remain. `work/ablation/summary.json` gives each item `effect: none|yes|unknown`; `unknown` means every run of one arm failed.
 
 ### part C
 
 1. Before trusting `effect`, read the failing replies in `work/ablation/runs/`: a failure caused by the scenario or the judge, not the behavior, does not count.
 2. Decide each tested rule:
    - `effect: yes` → keep. The test shows the rule changes behavior.
+   - `effect: unknown` → keep, and say in the report that it was not tested.
    - `effect: none`, `no_corrections_60d` → delete. Claude behaves this way without it.
    - `effect: none`, corrected in the last 60 days → rewrite. The user still wants the behavior but the wording does not produce it; propose new wording in `edit`.
    - Limitation: only MEMORY.md index lines are loaded in the test. A memory whose substance lives only in its body is under-tested; note it in the evidence.
