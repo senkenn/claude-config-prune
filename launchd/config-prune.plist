@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Replace /Users/YOU with your home directory, then copy to ~/Library/LaunchAgents/ and load with
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/config-prune.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>config-prune</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/YOU/.claude/skills/config-prune/scripts/run.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- launchd does not load your shell profile, so give claude, gh and git on PATH -->
+    <key>PATH</key><string>/Users/YOU/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <!-- 09:00 on the 1st of every month -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Day</key><integer>1</integer>
+    <key>Hour</key><integer>9</integer>
+    <key>Minute</key><integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key><string>/Users/YOU/.local/share/config-prune/logs/launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/.local/share/config-prune/logs/launchd.log</string>
+</dict>
+</plist>
