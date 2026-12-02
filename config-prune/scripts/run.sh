@@ -12,6 +12,7 @@ scripts="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$D/reports" "$D/logs"
 cd "$D"
 log="$D/logs/$(date +%Y-%m-%d).log"
+: >"$log"
 report="$D/reports/$(date +%Y-%m-%d).md"
 
 open_file() {
@@ -20,13 +21,28 @@ open_file() {
 
 # Headless runs cannot write under ~/.claude/, so the data dir lives outside it.
 # In permission rules "~/" is the home directory; a single leading "/" would mean the project root.
-if "$claude" -p "Run the collect mode of the config-prune skill." \
-  --permission-mode dontAsk \
-  --allowedTools "Read" "Grep" "Glob" "Agent" "Skill" \
-    "Edit(${D/#$HOME/~}/**)" \
-    "Bash(python3 -I $scripts/*)" \
-    "Bash(gh pr view:*)" "Bash(git ls-remote:*)" "Bash(jq:*)" "Bash(ls:*)" "Bash(git -C:*)" \
-  >"$log" 2>&1 && [ -f "$report" ]; then
+# Without --add-dir, Bash commands naming a path outside the data dir are denied even when allowed;
+# it does not allow edits, which stay limited to the Edit rule.
+# Hooks are off: an unattended run should not set off the user's notification sounds.
+ask() {
+  "$claude" -p "$1" \
+    --permission-mode dontAsk \
+    --add-dir "$HOME" \
+    --settings '{"disableAllHooks":true}' \
+    --allowedTools "Read" "Grep" "Glob" "Agent" "Skill" \
+      "Edit(${D/#$HOME/~}/**)" \
+      "Bash(python3 -I $scripts/*)" \
+      "Bash(gh pr view:*)" "Bash(git ls-remote:*)" "Bash(jq:*)" "Bash(ls:*)" "Bash(git -C:*)" \
+    >>"$log" 2>&1
+}
+
+# The ablation test runs here, not inside Claude: it takes longer than a Bash tool call may run
+rm -rf "$D/work/scenarios.jsonl" "$D/work/ablation"
+if ask "Run part A of the config-prune skill's collect mode." &&
+  { [ ! -s "$D/work/scenarios.jsonl" ] ||
+    python3 -I "$scripts/ablate.py" "$D/work/scenarios.jsonl" --out "$D/work/ablation" >>"$log" 2>&1; } &&
+  ask "Run part C of the config-prune skill's collect mode." &&
+  [ -f "$report" ]; then
   open_file "$report"
 else
   open_file "$log"

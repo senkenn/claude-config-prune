@@ -32,7 +32,8 @@ for r in catalog:
         "id": r["id"], "source": r["source"], "type": r.get("type"), "text": r["text"][:160],
         "cases_total": len(cs), "cases_60d": len(recent), "violated_after_created": len(after),
         # Rules younger than 30 days have not had time to be tested
-        "no_corrections_60d": not recent and (created is None or created < min_age),
+        "old_enough": created is None or created < min_age,
+        "no_corrections_60d": not recent,
     })
 
 stats = {
@@ -43,4 +44,4 @@ stats = {
     "rules": rules,
 }
 json.dump(stats, open(os.path.join(data_dir, "work", "stats.json"), "w"), ensure_ascii=False, indent=1)
-print(f"{len(cases)} cases; {sum(r['no_corrections_60d'] for r in rules)} rules with no corrections in 60 days")
+print(f"{len(cases)} cases; {sum(r['old_enough'] for r in rules)} rules old enough to test")

@@ -13,23 +13,25 @@ Instruction files only grow. Every correction becomes a new rule, rules duplicat
 - duplicates of `CLAUDE.md`, a skill or another memory. If the memory holds something the other side lacks, it is cut down to that instead of deleted
 - contradictions: the side matching your most recent words in the transcripts wins
 
-**An ablation test** for behavior rules that nobody has corrected in 60 days. No corrections can mean the rule works, or that Claude behaves that way anyway. To tell which:
+**An ablation test** for every behavior rule older than 30 days. A rule nobody corrects may work, or Claude may behave that way anyway. A rule the user keeps correcting may help a little, or not at all. To tell which:
 
 1. An agent writes 4 scenarios from your real past conversations where the rule would matter.
 2. Claude answers each scenario twice with your full instructions, and twice with that one rule removed (`--setting-sources project,local` keeps your own `CLAUDE.md` and memory out, so the test controls exactly what is loaded).
 3. A judge checks each reply against the rule's criterion.
-4. If removing the rule does not lower the pass rate, it is deleted. Rules that overlap are re-tested removed together, because each can look unnecessary while the others are still there.
+4. Rules whose pass rate does not drop are removed all together and re-run, because rules that overlap can each look unnecessary while the others are still there.
+5. A rule with no effect is deleted if nobody corrected it in 60 days. If you still correct it, its wording is what fails, so a rewrite is proposed instead.
 
 ## How it runs
 
 ```
 1st of the month, 09:00 (launchd)      when you say "/config-prune"
   collect corrections from transcripts     back up CLAUDE.md and all memory
-  check facts, run ablation tests    ──►   apply the verdicts
-  write verdicts + report, open it         report each deletion with its evidence
+  check facts, write test scenarios  ──►   apply the verdicts
+  run ablation tests (script)              report each deletion with its evidence
+  write verdicts + report, open it         propose rewrites one at a time
 ```
 
-Headless runs cannot write under `~/.claude/`, so the scheduled run only decides. Applying happens in an interactive session. Rewriting a rule or adding a new one changes behavior, so those are proposed one at a time instead.
+Headless runs cannot write under `~/.claude/`, so the scheduled run only decides. The ablation test runs from `run.sh` rather than inside Claude, since it outlasts a Bash tool call. Applying happens in an interactive session. Rewriting a rule or adding a new one changes behavior, so those are proposed one at a time instead.
 
 ## Install
 
