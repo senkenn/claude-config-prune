@@ -5,13 +5,12 @@ description: Delete CLAUDE.md lines and memory files that are no longer needed, 
 
 # config-prune
 
-The user does not review candidates one by one. Claude decides each deletion from evidence (a test or a verified fact) and reports what it deleted and why. Everything is backed up first, so a wrong deletion is restorable.
+The user does not review candidates one by one. Claude decides each deletion from evidence (a test or a verified fact) and reports what it deleted and why. The skill takes no backup: a deletion is restorable only from the user's own version control of `~/.claude`.
 
 Data lives in `$CONFIG_PRUNE_DIR`, default `~/.local/share/config-prune/` (`$D`). Headless runs cannot write under `~/.claude/`, so collect mode only decides and apply mode (interactive) edits.
 
 - `cases.jsonl`: moments the user corrected Claude `{id, ts, project, user, mistake, expected, rule_ref, confidence}`; `rule_ref` is a `work/catalog.json` id or null.
 - `reports/YYYY-MM-DD.md`: the month's decisions. `verdicts/YYYY-MM-DD.jsonl`: one line per decided item.
-- `backups/`: tarballs of CLAUDE.md and every memory dir, taken before each apply.
 
 ## collect mode (headless, monthly)
 
@@ -46,8 +45,7 @@ Data lives in `$CONFIG_PRUNE_DIR`, default `~/.local/share/config-prune/` (`$D`)
 
 ## apply mode (interactive)
 
-1. Back up: `tar -czf $D/backups/<today>.tar.gz -C ~ .claude/CLAUDE.md <each .claude/projects/*/memory>`.
-2. Apply the newest `verdicts/*.jsonl` without asking: deletes, edits (not `rewrite`), MEMORY.md index lines, and `[[links]]` in other memories that pointed to deleted files.
-3. Verify every remaining `[[link]]` and MEMORY.md link resolves.
-4. Report in the user's language: counts, each deletion with its evidence in plain words (what the rule made Claude do, not its filename), and the backup path to restore from.
-5. `rewrite` verdicts, rules still corrected after they were written (`violated_after_created > 0`), and new-rule candidates (unmapped corrections seen 2+ times): mention them after the report, one at a time. These change behavior, so they need the user's yes.
+1. Apply the newest `verdicts/*.jsonl` without asking: deletes, edits (not `rewrite`), MEMORY.md index lines, and `[[links]]` in other memories that pointed to deleted files.
+2. Verify every remaining `[[link]]` and MEMORY.md link resolves.
+3. Report in the user's language: counts, and each deletion with its evidence in plain words (what the rule made Claude do, not its filename).
+4. `rewrite` verdicts, rules still corrected after they were written (`violated_after_created > 0`), and new-rule candidates (unmapped corrections seen 2+ times): mention them after the report, one at a time. These change behavior, so they need the user's yes.

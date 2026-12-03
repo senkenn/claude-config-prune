@@ -25,13 +25,17 @@ Instruction files only grow. Every correction becomes a new rule, rules duplicat
 
 ```
 1st of the month, 09:00 (launchd)      when you say "/config-prune"
-  collect corrections from transcripts     back up CLAUDE.md and all memory
-  check facts, write test scenarios  ──►   apply the verdicts
-  run ablation tests (script)              report each deletion with its evidence
-  write verdicts + report, open it         propose rewrites one at a time
+  collect corrections from transcripts     apply the verdicts
+  check facts, write test scenarios  ──►   report each deletion with its evidence
+  run ablation tests (script)              propose rewrites one at a time
+  write verdicts + report, open it
 ```
 
 Headless runs cannot write under `~/.claude/`, so the scheduled run only decides. The ablation test runs from `run.sh` rather than inside Claude, since it outlasts a Bash tool call. Applying happens in an interactive session. Rewriting a rule or adding a new one changes behavior, so those are proposed one at a time instead.
+
+## No backup
+
+config-prune deletes and edits your files in place and keeps no copy. Put `CLAUDE.md` and your memory directories (`~/.claude/projects/*/memory/`) under version control, for example a private git repository, before the first apply, so that a deletion you disagree with can be read and restored.
 
 ## Install
 
@@ -59,7 +63,7 @@ Requires Claude Code, Python 3, `gh` and `jq`.
 
 ## Data
 
-Everything it collects stays in `CONFIG_PRUNE_DIR`: extracted corrections (quotes from your conversations), reports, test scenarios and replies, and full backups of your instructions. Do not commit that directory anywhere.
+Everything it collects stays in `CONFIG_PRUNE_DIR`: extracted corrections (quotes from your conversations), reports, and test scenarios and replies. Do not commit that directory anywhere.
 
 ## Limits
 
